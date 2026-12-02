@@ -1,0 +1,67 @@
+/* Font: uses Nunito if it loads, otherwise falls back gracefully */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+
+:root {
+  /* Palette */
+  --nursery-teal: #2F7F7B;
+  --blush:        #E8A0B4;
+  --cream:        #FFF8EE;
+  --sunshine:     #F2B705;
+  --white:        #FFFFFF;
+
+  /* Roles (use these in rules below, so you can re-map easily) */
+  --color-primary:   var(--nursery-teal);
+  --color-secondary: var(--blush);
+  --color-bg:        var(--cream);
+  --color-button:    var(--sunshine);
+  --color-text:      var(--nursery-teal);
+  --color-text-inverse: var(--white);
+
+  --font-main: 'Nunito', 'Segoe UI', Arial, sans-serif;
+}
+
+/* Main body */
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-primary);
+}
+
+/* Header */
+.app-header {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  padding: 1rem 1.5rem;
+  margin: 0 -15px 1.5rem;   /* stretch across fluidPage padding */
+}
+.app-header h1 {
+  color: var(--color-text-inverse);
+  margin: 0;
+}
+
+/* Sidebar / panels */
+.well,
+.sidebar-panel {
+  background-color: var(--color-secondary);
+  border: none;
+  color: var(--color-text);
+}
+
+/* Buttons */
+.btn,
+.btn-default,
+.btn-primary {
+  background-color: var(--color-button);
+  border-color: var(--color-button);
+  color: var(--color-text);   /* teal reads better than white on yellow */
+  font-weight: 700;
+}
+.btn:hover,
+.btn:focus {
+  filter: brightness(0.92);
+  color: var(--color-text);
+}

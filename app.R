@@ -1,5 +1,6 @@
 library(shiny)
 library(tidyr)
+library(DT)
 
 ui <- fluidPage(
   tags$head(
@@ -26,7 +27,7 @@ ui <- fluidPage(
         column(6, selectInput("choice", "Select Product", choices = NULL, width = "100%")),
         column(6, dateRangeInput("dates", "Date range", format = "dd/mm/yyyy", width = "100%"))
       ),
-      tableOutput("preview")
+      DTOutput("preview")
     )
   )
 )
@@ -61,22 +62,24 @@ server <- function(input, output, session) {
   filtered <- reactive({
     req(input$choice, input$dates)
     df <- data()
-    df$Row <- paste("#", seq_len(nrow(df))) # keep original rows
-    df$Date <- as.Date(df$date)
+    df$date <- as.Date(df$date)
     
-    keep <- !is.na(df$Date) &
+    keep <- !is.na(df$date) &
       !is.na(df[[input$choice]]) &
-      df$Date >= input$dates[1] &
-      df$Date <= input$dates[2]
+      df$date >= input$dates[1] &
+      df$date <= input$dates[2]
     
-    df[keep, c("Row", "Date", input$choice)]
+    df[keep, c("date", input$choice)]
    })
   
-  output$preview <- renderTable({
+  output$preview <- renderDT({
     df <- filtered()
-    df$Date <- format(df$Date, "%d/%m/%Y")
-    df
-  }, width = "100%")
+    datatable(
+      filtered(),
+      options = list(pageLength = 10, dom = "tip"),
+      colnames = c("Row", "Date", "Residue (µg per part)"),
+    ) %>% formatDate("date", method = "toLocaleDateString", params = "en-GB")
+  })
 }
 
 shinyApp(ui, server)

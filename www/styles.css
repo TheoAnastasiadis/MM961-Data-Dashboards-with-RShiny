@@ -65,3 +65,15 @@ h1, h2, h3, h4, h5, h6 {
   filter: brightness(0.92);
   color: var(--color-text);
 }
+
+/* File upload: text box and progress bar */
+.shiny-input-container .form-control {
+  background-color: var(--white);
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+.progress-bar {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}

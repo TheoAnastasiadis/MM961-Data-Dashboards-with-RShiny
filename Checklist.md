@@ -1,6 +1,6 @@
 Checklist
 
--   [ ] upload a dataset, pick a product, and get everything they need
+-   [x] upload a dataset, pick a product, and get everything they need
 
 -   [ ] A plot of the results over time, only for the days that product was made
 
@@ -14,16 +14,16 @@ Checklist
 
 -   [ ] WCAG 2.2 at level AA
 
--   [ ] Primary colour: Nursery Teal, #2F7F7B, for the header.
+-   [x] Primary colour: Nursery Teal, #2F7F7B, for the header.
 
--   [ ] Secondary colour: Blush, #E8A0B4, for secondary areas such as a sidebar or panels.
+-   [x] Secondary colour: Blush, #E8A0B4, for secondary areas such as a sidebar or panels.
 
--   [ ] Main body: Cream background, #FFF8EE, with headings in Nursery Teal.
+-   [x] Main body: Cream background, #FFF8EE, with headings in Nursery Teal.
 
--   [ ] Buttons: Sunshine, #F2B705.
+-   [x] Buttons: Sunshine, #F2B705.
 
--   [ ] Text: only white or Nursery Teal.
+-   [x] Text: only white or Nursery Teal.
 
--   [ ] Font: Nunito if possible, but don’t worry if it isn’t available
+-   [x] Font: Nunito if possible, but don’t worry if it isn’t available
 
--   [ ] Names: the browser tab should read “Residue Explorer - ThinTin Toy Traders”, and the page should have the main heading “Residue Explorer”.
+-   [x] Names: the browser tab should read “Residue Explorer - ThinTin Toy Traders”, and the page should have the main heading “Residue Explorer”.

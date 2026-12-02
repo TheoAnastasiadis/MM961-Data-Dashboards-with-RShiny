@@ -1,6 +1,7 @@
 library(shiny)
 library(tidyr)
 library(DT)
+library(plotly)
 
 ui <- fluidPage(
   tags$head(
@@ -27,6 +28,7 @@ ui <- fluidPage(
         column(6, selectInput("choice", "Select Product", choices = NULL, width = "100%")),
         column(6, dateRangeInput("dates", "Date range", format = "dd/mm/yyyy", width = "100%"))
       ),
+      plotlyOutput("plot"),
       DTOutput("preview")
     )
   )
@@ -72,14 +74,38 @@ server <- function(input, output, session) {
     df[keep, c("date", input$choice)]
    })
   
+  # Step 3; Plot
+  
+  output$plot <- renderPlotly({
+    df <- filtered()
+    plot_ly(df,  x = ~date, y = ~.data[[input$choice]],
+      type = "scatter", mode = "lines+markers", source = "residue",
+      text = paste0("#", rownames(df)),  # use `#` to differentiate id with other numbers
+      hovertemplate = paste(
+        "Row %{text}",
+        "Date: %{x|%d/%m/%Y}",
+        "Residue: %{y:.2f}",
+        "<extra></extra>",
+        sep = "<br>"
+      )) %>% 
+      layout(
+        xaxis = list(title = "Date"),
+        yaxis = list(title = "Residue (µg per part)")
+      )
+  })
+  
+  
+  # Step 4; Table
+  
   output$preview <- renderDT({
     df <- filtered()
     datatable(
       filtered(),
       options = list(pageLength = 10, dom = "tip"),
       colnames = c("Row", "Date", "Residue (µg per part)"),
-    ) %>% formatDate("date", method = "toLocaleDateString", params = "en-GB")
-  })
+      rownames = paste0("#", rownames(df)), # same convention
+    ) %>% formatDate("date", method = "toLocaleDateString", params = "en-GB")  
+    })
 }
 
 shinyApp(ui, server)

@@ -10,7 +10,7 @@ ui <- fluidPage(
   
   sidebarLayout(
     sidebarPanel(
-      h3("Inputs"),
+      h2("Inputs"),
       fileInput(
         "upload", "Upload a data file (5 MB maximum)",
         accept = c(".csv", "text/csv"),
@@ -20,7 +20,7 @@ ui <- fluidPage(
       actionButton("go", "Run")
     ),
     mainPanel(
-      h3("Results"),
+      h2("Results"),
       p("Body text appears in Nursery Teal on Cream.")
     )
   )

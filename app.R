@@ -10,8 +10,9 @@ ui <- fluidPage(
   
   sidebarLayout(
     sidebarPanel(
+      h3("Inputs"),
       fileInput(
-        "upload", "Upload a data file",
+        "upload", "Upload a data file (5 MB maximum)",
         accept = c(".csv", "text/csv"),
         buttonLabel = "Browse…",
         placeholder = "No file selected"
@@ -25,6 +26,17 @@ ui <- fluidPage(
   )
 )
 
-server <- function(input, output, session) {}
+server <- function(input, output, session) {
+  data <- reactive({
+    req(input$upload)                       # wait until a file is chosen
+    ext <- tools::file_ext(input$upload$name)
+    validate(need(ext == "csv", "Please upload a .csv file"))
+    read.csv(input$upload$datapath)
+  })
+  
+  output$preview <- renderTable({
+    head(data(), 10)
+  })
+}
 
 shinyApp(ui, server)

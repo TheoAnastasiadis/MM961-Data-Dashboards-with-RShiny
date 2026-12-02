@@ -64,10 +64,10 @@ server <- function(input, output, session) {
     df$Row <- paste("#", seq_len(nrow(df))) # keep original rows
     df$Date <- as.Date(df$date)
     
-    keep <- !is.na(df$date) &
-      !is.na(df[, c(input$choice)])
-      df$date >= input$dates[1] &
-      df$date <= input$dates[2]
+    keep <- !is.na(df$Date) &
+      !is.na(df[[input$choice]]) &
+      df$Date >= input$dates[1] &
+      df$Date <= input$dates[2]
     
     df[keep, c("Row", "Date", input$choice)]
    })

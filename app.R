@@ -10,7 +10,12 @@ ui <- fluidPage(
   
   sidebarLayout(
     sidebarPanel(
-      selectInput("x", "Choose something", choices = c("A", "B")),
+      fileInput(
+        "upload", "Upload a data file",
+        accept = c(".csv", "text/csv"),
+        buttonLabel = "Browse…",
+        placeholder = "No file selected"
+      ),
       actionButton("go", "Run")
     ),
     mainPanel(

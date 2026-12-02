@@ -81,6 +81,7 @@ server <- function(input, output, session) {
     plot_ly(df,  x = ~date, y = ~.data[[input$choice]],
       type = "scatter", mode = "lines+markers", source = "residue",
       text = paste0("#", rownames(df)),  # use `#` to differentiate id with other numbers
+      customdata = seq_len(nrow(df)),
       hovertemplate = paste(
         "Row %{text}",
         "Date: %{x|%d/%m/%Y}",
@@ -110,8 +111,18 @@ server <- function(input, output, session) {
       options = list(pageLength = 10, dom = "tip"),
       colnames = c("Row", "Date", "Residue (µg per part)"),
       rownames = paste0("#", rownames(df)), # same convention
+      selection = "single",
     ) %>% formatDate("date", method = "toLocaleDateString", params = "en-GB")  
-    })
+  })
+  
+  # Step 5; Observe clicks for highlighting
+  
+  observeEvent(event_data("plotly_click", source = "residue"), {
+    i <- event_data("plotly_click", source = "residue")$customdata
+    dataTableProxy("preview") %>% 
+      selectRows(i) %>% 
+      selectPage(ceiling(i / 10))
+  })
 }
 
 shinyApp(ui, server)

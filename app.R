@@ -71,6 +71,7 @@ server <- function(input, output, session) {
   filtered <- reactive({
     req(input$choice, input$dates)
     df <- data()
+    req(input$choice %in% names(df))
     df$date <- as.Date(df$date)
     
     keep <- !is.na(df$date) &
@@ -78,15 +79,16 @@ server <- function(input, output, session) {
       df$date >= input$dates[1] &
       df$date <= input$dates[2]
     
-    df[keep, c("date", input$choice)]
-   })
+    out <- df[keep, c("date", input$choice)]
+    out$Flagged <- flag_points(out[[input$choice]])
+    out
+  })
   
   # Step 3; Plot
   
   output$plot <- renderPlotly({
     df <- filtered()
-    flags <- flag_points(df[[input$choice]])
-    
+
     plot_ly(df,  x = ~date, y = ~.data[[input$choice]],
       type = "scatter", mode = "lines+markers", source = "residue",
       text = paste0("#", rownames(df)),  # use `#` to differentiate id with other numbers
@@ -99,7 +101,7 @@ server <- function(input, output, session) {
         sep = "<br>"
       ),
       line   = list(color = "#2F7F7B", width = 2),
-      marker = list(color = ifelse(flags, "red", "darkgreen"), size = 9, line = list(color = "#2F7F7B", width = 1.5))) %>% 
+      marker = list(color = ifelse(df$Flagged, "red", "darkgreen"), size = 9, line = list(color = "#2F7F7B", width = 1.5))) %>% 
       layout(
         xaxis = list(title = "Date"),
         yaxis = list(title = "Residue (µg per part)"),
@@ -121,7 +123,11 @@ server <- function(input, output, session) {
       colnames = c("Row", "Date", "Residue (µg per part)"),
       rownames = paste0("#", rownames(df)), # same convention
       selection = "single",
-    ) %>% formatDate("date", method = "toLocaleDateString", params = "en-GB")  
+    ) %>% formatStyle(
+        "Flagged", target = "row",
+        backgroundColor = styleEqual(c(TRUE, FALSE), c("red", "darkgreen"))
+      ) %>% 
+      formatDate("date", method = "toLocaleDateString", params = "en-GB")  
   })
   
   # Step 5; Observe clicks for highlighting

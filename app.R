@@ -34,7 +34,8 @@ ui <- fluidPage(
         " ",
         actionButton("change_thresholds", "Change thresholds", inline=TRUE),
       ),
-      fluidRow(
+      conditionalPanel(
+        "input.change_thresholds % 2 == 1", # odd = open, even = closed
         numericInput("run_threshold", "Run threshold (µg per part)", value = 70, min = 0),
         numericInput("run_length", "Run length (days)", value = 3, min = 1, step = 1),
         numericInput("single_threshold", "Single-point threshold (µg per part)", value = 140, min = 0)
@@ -91,7 +92,12 @@ server <- function(input, output, session) {
       df$date <= input$dates[2]
     
     out <- df[keep, c("date", input$choice)]
-    out$Flagged <- flag_points(out[[input$choice]])
+    out$Flagged <- flag_points(
+      out[[input$choice]],
+      run_threshold    = input$run_threshold,
+      run_length       = input$run_length,
+      single_threshold = input$single_threshold
+    )
     out
   })
   
@@ -135,8 +141,7 @@ server <- function(input, output, session) {
       rownames = paste0("#", rownames(df)), # same convention
       selection = "single",
     ) %>% formatStyle(
-        "Flagged", target = "row",
-        backgroundColor = styleEqual(c(TRUE, FALSE), c("red", "darkgreen"))
+        "Flagged", target = "row", backgroundColor = styleEqual(c(TRUE, FALSE), c("red", "darkgreen"))
       ) %>% 
       formatDate("date", method = "toLocaleDateString", params = "en-GB")  
   })

@@ -29,8 +29,11 @@ ui <- fluidPage(
     ),
     mainPanel(
       h2("Results"),
+      textOutput("summary"),
       fluidRow(
-        
+        numericInput("run_threshold", "Run threshold (µg per part)", value = 70, min = 0),
+        numericInput("run_length", "Run length (days)", value = 3, min = 1, step = 1),
+        numericInput("single_threshold", "Single-point threshold (µg per part)", value = 140, min = 0)
       ),
       plotlyOutput("plot"),
       fluidRow(
@@ -54,7 +57,7 @@ server <- function(input, output, session) {
     df
   })
   
-  # Step 1; Select subset
+  # Step 1; Select subset & thersholds
   
   observeEvent(data(), {
     df <- data()
@@ -64,6 +67,10 @@ server <- function(input, output, session) {
       start = min(dates), end = max(dates),
       min   = min(dates), max = max(dates)
     )
+  })
+  
+  output$summary <- renderText({
+    paste0("Red points are either over ", input$single_threshold, " µg per part or more than ", input$run_threshold, " µg per part for more than ", input$run_length, " days.")
   })
   
   # Step 2; Filter

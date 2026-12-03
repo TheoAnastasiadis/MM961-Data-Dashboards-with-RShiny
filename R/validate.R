@@ -21,6 +21,6 @@ validate_residue_csv <- function(df) {
 
 with_message <- function(expr) {
   res <- tryCatch(expr, error = function(e) e, warning = function(w) w)
-  if (inherits(res, "condition")) validate(conditionMessage(res))
+  if (inherits(res, "condition")) validate(conditionMessage(res)) # only if res is an error or warning
   res
 }

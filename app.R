@@ -42,8 +42,8 @@ ui <- fluidPage(
       ),
       plotlyOutput("plot"),
       fluidRow(
-        column(6, ),
-        column(6, )
+        column(6, textOutput("nonzero_residues")),
+        column(6, textOutput("p_value"))
       )
     )
   )
@@ -104,7 +104,7 @@ server <- function(input, output, session) {
     )
   })
   
-  # Step 3; Plot
+  # Step 3; Plot & Metrics
   
   output$plot <- renderPlotly({
     df <- filtered()
@@ -132,6 +132,17 @@ server <- function(input, output, session) {
       )
   })
   
+  output$nonzero_residues  <- renderText({
+    n <- sum(filtered()[[input$choice]] > 0)
+    paste0("Number of results with 0 residue: ", n)
+  })
+  
+  output$p_value <- renderText({
+    x <- filtered()[[input$choice]]
+    x <- x[x > 0]
+    p <- ad_pvalue(x)
+    paste0("Anderson–Darling test on the results with positive residue: ", p)
+  })
   
   # Step 4; Table
   

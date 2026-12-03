@@ -2,9 +2,9 @@ Checklist
 
 -   [x] upload a dataset, pick a product, and get everything they need
 
--   [ ] A plot of the results over time, only for the days that product was made
+-   [x] A plot of the results over time, only for the days that product was made
 
--   [ ] A way of finding those points in the original file
+-   [x] A way of finding those points in the original file
 
 -   [ ] The number of results with exactly zero residue
 

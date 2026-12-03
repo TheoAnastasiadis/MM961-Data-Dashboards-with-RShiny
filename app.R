@@ -141,7 +141,7 @@ server <- function(input, output, session) {
   output$p_value <- renderText({
     x <- filtered()[[input$choice]]
     x <- x[x > 0]
-    p <- ad_pvalue(x)
+    p <- with_message(ad_pvalue(x))
     paste0("Anderson–Darling test on the results with positive residue: ", format.pval(p, digits = 3, eps = 0.001))
   })
   
@@ -149,7 +149,7 @@ server <- function(input, output, session) {
     x <- filtered()[[input$choice]]
     x <- x[x > 0]
     
-    d <- density(x, from = 0)
+    d <- with_message(density(x, from = 0))
     
     plot_ly(x = d$x, y = d$y, type = "scatter", mode = "lines",
       line = list(color = "#2F7F7B", width = 2),

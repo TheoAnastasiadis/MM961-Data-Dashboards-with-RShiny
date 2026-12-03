@@ -85,6 +85,8 @@ server <- function(input, output, session) {
   
   output$plot <- renderPlotly({
     df <- filtered()
+    flags <- flag_points(df[[input$choice]])
+    
     plot_ly(df,  x = ~date, y = ~.data[[input$choice]],
       type = "scatter", mode = "lines+markers", source = "residue",
       text = paste0("#", rownames(df)),  # use `#` to differentiate id with other numbers
@@ -97,7 +99,7 @@ server <- function(input, output, session) {
         sep = "<br>"
       ),
       line   = list(color = "#2F7F7B", width = 2),
-      marker = list(color = "#F2B705", size = 9, line = list(color = "#2F7F7B", width = 1.5))) %>% 
+      marker = list(color = ifelse(flags, "red", "darkgreen"), size = 9, line = list(color = "#2F7F7B", width = 1.5))) %>% 
       layout(
         xaxis = list(title = "Date"),
         yaxis = list(title = "Residue (µg per part)"),

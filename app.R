@@ -44,7 +44,8 @@ ui <- fluidPage(
       fluidRow(
         column(6, textOutput("nonzero_residues")),
         column(6, textOutput("p_value"))
-      )
+      ),
+      plotlyOutput("density"),
     )
   )
 )
@@ -142,6 +143,25 @@ server <- function(input, output, session) {
     x <- x[x > 0]
     p <- ad_pvalue(x)
     paste0("Anderson–Darling test on the results with positive residue: ", format.pval(p, digits = 3, eps = 0.001))
+  })
+  
+  output$density <- renderPlotly({
+    x <- filtered()[[input$choice]]
+    x <- x[x > 0]
+    
+    d <- density(x, from = 0)
+    
+    plot_ly(x = d$x, y = d$y, type = "scatter", mode = "lines",
+      line = list(color = "#2F7F7B", width = 2),
+      hovertemplate = "Residue: %{x:.1f}<br>Density: %{y:.4f}<extra></extra>") %>%
+        layout(
+          xaxis = list(title = "Residue (µg per part)"),
+          yaxis = list(title = "Density"),
+          font  = list(family = "Nunito, sans-serif", color = "#2F7F7B"),
+          paper_bgcolor = "#FFF8EE",
+          plot_bgcolor  = "#FFF8EE",
+          hoverlabel = list(bgcolor = "#2F7F7B", font = list(color = "#FFFFFF"))
+        )
   })
   
   # Step 4; Table

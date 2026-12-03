@@ -8,7 +8,7 @@ Checklist
 
 -   [x] The number of results with exactly zero residue
 
--   [ ] A density plot of the results with positive residue
+-   [x] A density plot of the results with positive residue
 
 -   [x] The p-value of the Anderson–Darling test on the results with positive residue.
 

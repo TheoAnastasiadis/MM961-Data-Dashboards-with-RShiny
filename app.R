@@ -29,7 +29,11 @@ ui <- fluidPage(
     ),
     mainPanel(
       h2("Results"),
-      textOutput("summary"),
+      div(
+        textOutput("summary", inline = TRUE),
+        " ",
+        actionButton("change_thresholds", "Change thresholds", inline=TRUE),
+      ),
       fluidRow(
         numericInput("run_threshold", "Run threshold (µg per part)", value = 70, min = 0),
         numericInput("run_length", "Run length (days)", value = 3, min = 1, step = 1),

@@ -91,14 +91,17 @@ server <- function(input, output, session) {
       df$date >= input$dates[1] &
       df$date <= input$dates[2]
     
-    out <- df[keep, c("date", input$choice)]
-    out$Flagged <- flag_points(
-      out[[input$choice]],
+    df[keep, c("date", input$choice)]
+  })
+  
+  flags <- reactive({
+    req(input$run_threshold, input$run_length, input$single_threshold)
+    flag_points(
+      filtered()[[input$choice]],
       run_threshold    = input$run_threshold,
       run_length       = input$run_length,
       single_threshold = input$single_threshold
     )
-    out
   })
   
   # Step 3; Plot
@@ -118,7 +121,7 @@ server <- function(input, output, session) {
         sep = "<br>"
       ),
       line   = list(color = "#2F7F7B", width = 2),
-      marker = list(color = ifelse(df$Flagged, "red", "darkgreen"), size = 9, line = list(color = "#2F7F7B", width = 1.5))) %>% 
+      marker = list(color = ifelse(flags(), "red", "darkgreen"), size = 9, line = list(color = "#2F7F7B", width = 1.5))) %>% 
       layout(
         xaxis = list(title = "Date"),
         yaxis = list(title = "Residue (µg per part)"),
@@ -134,16 +137,17 @@ server <- function(input, output, session) {
   
   output$preview <- renderDT({
     df <- filtered()
+    labels <- paste0("#", rownames(df))
     datatable(
-      filtered(),
+      df,
       options = list(pageLength = 10, dom = "tip"),
-      colnames = c("Row", "Date", "Residue (µg per part)"),
-      rownames = paste0("#", rownames(df)), # same convention
-      selection = "single",
-    ) %>% formatStyle(
-        "Flagged", target = "row", backgroundColor = styleEqual(c(TRUE, FALSE), c("red", "darkgreen"))
-      ) %>% 
-      formatDate("date", method = "toLocaleDateString", params = "en-GB")  
+      colnames = c("Date", "Residue (µg per part)"),
+      rownames = labels,
+      selection = "single"
+    ) %>%
+      formatStyle(0, target = "row",backgroundColor = styleEqual(labels, ifelse(flags(), "red", "darkgreen"))
+    ) %>%
+      formatDate("date", method = "toLocaleDateString", params = "en-GB")
   })
   
   # Step 5; Observe clicks for highlighting

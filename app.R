@@ -104,7 +104,7 @@ server <- function(input, output, session) {
     )
   })
   
-  # Step 3; Plot & Metrics
+  # Step 3; Plots & Metrics
   
   output$plot <- renderPlotly({
     df <- filtered()
@@ -141,7 +141,7 @@ server <- function(input, output, session) {
     x <- filtered()[[input$choice]]
     x <- x[x > 0]
     p <- ad_pvalue(x)
-    paste0("Anderson–Darling test on the results with positive residue: ", p)
+    paste0("Anderson–Darling test on the results with positive residue: ", format.pval(p, digits = 3, eps = 0.001))
   })
   
   # Step 4; Table

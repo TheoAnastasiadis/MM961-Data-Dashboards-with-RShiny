@@ -6,11 +6,11 @@ Checklist
 
 -   [x] A way of finding those points in the original file
 
--   [ ] The number of results with exactly zero residue
+-   [x] The number of results with exactly zero residue
 
 -   [ ] A density plot of the results with positive residue
 
--   [ ] The p-value of the Anderson–Darling test on the results with positive residue.
+-   [x] The p-value of the Anderson–Darling test on the results with positive residue.
 
 -   [ ] WCAG 2.2 at level AA
 

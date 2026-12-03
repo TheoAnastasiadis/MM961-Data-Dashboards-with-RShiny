@@ -20,16 +20,23 @@ ui <- fluidPage(
         buttonLabel = "Browse…",
         placeholder = "No file selected"
       ),
-      actionButton("go", "Run")
+      actionButton("go", "Run", width=100),
+      fluidRow(
+        column(6, selectInput("choice", "Select Product", choices = NULL, width = "100%")),
+        column(6, dateRangeInput("dates", "Date range", format = "dd/mm/yyyy", width = "100%")),
+      ),
+      DTOutput("preview")
     ),
     mainPanel(
       h2("Results"),
       fluidRow(
-        column(6, selectInput("choice", "Select Product", choices = NULL, width = "100%")),
-        column(6, dateRangeInput("dates", "Date range", format = "dd/mm/yyyy", width = "100%"))
+        
       ),
       plotlyOutput("plot"),
-      DTOutput("preview")
+      fluidRow(
+        column(6, ),
+        column(6, )
+      )
     )
   )
 )
@@ -119,9 +126,10 @@ server <- function(input, output, session) {
   
   observeEvent(event_data("plotly_click", source = "residue"), {
     i <- event_data("plotly_click", source = "residue")$customdata
+    pos <- match(i, input$preview_rows_all)
     dataTableProxy("preview") %>% 
       selectRows(i) %>% 
-      selectPage(ceiling(i / 10))
+      selectPage(ceiling(pos / 10))
   })
 }
 

@@ -14,13 +14,16 @@ ui <- fluidPage(
   sidebarLayout(
     sidebarPanel(
       h2("Inputs"),
-      fileInput(
-        "upload", "Upload a data file (5 MB maximum)",
-        accept = c(".csv", "text/csv"),
-        buttonLabel = "Browse…",
-        placeholder = "No file selected"
+      tabsetPanel(id = "upload_switch", type = "hidden",
+        tabPanel("file", fileInput("upload", "Upload a data file (5 MB maximum)", accept = ".csv")),
+        tabPanel(
+          "button", 
+          fluidRow(
+            textOutput("file_name"),
+            actionButton("new_file", "Upload another file")
+          ),
+        ),
       ),
-      actionButton("go", "Run", width=100),
       fluidRow(
         column(6, selectInput("choice", "Select Product", choices = NULL, width = "100%")),
         column(6, dateRangeInput("dates", "Date range", format = "dd/mm/yyyy", width = "100%")),
@@ -61,6 +64,13 @@ server <- function(input, output, session) {
     df <- read.csv(input$upload$datapath)
     validate(validate_residue_csv(df))
     df
+  })
+  
+  observeEvent(input$upload, updateTabsetPanel(inputId = "upload_switch", selected = "button"))
+  observeEvent(input$new_file, updateTabsetPanel(inputId = "upload_switch", selected = "file"))
+  
+  output$file_name <- renderText({
+    paste0("You have selected ", input$upload$name)
   })
   
   # Step 1; Select subset & thersholds

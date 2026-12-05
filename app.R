@@ -8,6 +8,8 @@ library(shinya11y)
 ui <- fluidPage(
   use_tota11y(),
   
+  lang = "en",
+  
   tags$head(
     tags$title("Residue Explorer - ThinTin Toy Traders"),
     tags$link(rel = "stylesheet", href = "styles.css")

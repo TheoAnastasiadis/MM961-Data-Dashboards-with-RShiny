@@ -159,6 +159,12 @@ server <- function(input, output, session) {
         xaxis = list(title = "Date"),
         yaxis = list(title = "Residue (µg per part)"),
         font  = list(family = "Nunito, sans-serif", color = "#2F7F7B"),
+        shapes = list(
+          list(type = "line", x0 = 0, x1 = 1, y0 = input$run_threshold, y1 = input$run_threshold,
+               line = list(color = "yellow", dash = "dash", width = 2)),
+          list(type = "line", x0 = 0, x1 = 1, y0 = input$single_threshold, y1 = input$single_threshold,
+               line = list(color = "red", dash = "dash", width = 2))
+        ),
         paper_bgcolor = "#FFF8EE",
         plot_bgcolor  = "#FFF8EE",
         hoverlabel = list(bgcolor = "#2F7F7B", font = list(color = "#FFFFFF"))

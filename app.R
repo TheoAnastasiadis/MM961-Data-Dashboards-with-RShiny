@@ -161,9 +161,9 @@ server <- function(input, output, session) {
         font  = list(family = "Nunito, sans-serif", color = "#2F7F7B"),
         shapes = list(
           list(type = "line", x0 = 0, x1 = 1, y0 = input$run_threshold, y1 = input$run_threshold,
-               line = list(color = "yellow", dash = "dash", width = 2)),
+               line = list(color = "yellow", dash = "dash", width = 2), xref = "paper"),
           list(type = "line", x0 = 0, x1 = 1, y0 = input$single_threshold, y1 = input$single_threshold,
-               line = list(color = "red", dash = "dash", width = 2))
+               line = list(color = "red", dash = "dash", width = 2), xref = "paper")
         ),
         paper_bgcolor = "#FFF8EE",
         plot_bgcolor  = "#FFF8EE",
@@ -196,6 +196,12 @@ server <- function(input, output, session) {
           xaxis = list(title = "Residue (µg per part)"),
           yaxis = list(title = "Density"),
           font  = list(family = "Nunito, sans-serif", color = "#2F7F7B"),
+          shapes = list(
+            list(type = "line", y0 = 0, y1 = 1, x0 = input$run_threshold, x1 = input$run_threshold,
+                 line = list(color = "yellow", dash = "dash", width = 2), yref = "paper"),
+            list(type = "line", y0 = 0, y1 = 1, x0 = input$single_threshold, x1 = input$single_threshold,
+                 line = list(color = "red", dash = "dash", width = 2), yref = "paper")
+          ),
           paper_bgcolor = "#FFF8EE",
           plot_bgcolor  = "#FFF8EE",
           hoverlabel = list(bgcolor = "#2F7F7B", font = list(color = "#FFFFFF"))

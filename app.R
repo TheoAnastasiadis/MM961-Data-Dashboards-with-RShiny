@@ -26,7 +26,7 @@ ui <- fluidPage(
           span(class = "file-label", textOutput("file_name")),
           actionButton("new_file", 
             "Change File", icon = icon("file-arrow-up"), 
-            onclick = "$('#upload_box input').val('');")
+            onclick = "$('#upload_box input').val(''); $('#upload_box .progress').css('visibility', 'hidden');")
         )
       ),
       conditionalPanel("output.has_data",

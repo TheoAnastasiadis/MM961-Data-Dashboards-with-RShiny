@@ -45,13 +45,13 @@ ui <- fluidPage(
           class='bordered-box',
           textOutput("summary", inline = TRUE),
           " ",
-          actionButton("change_thresholds", "Change thresholds", inline=TRUE, icon = icon("gear")),
+          actionButton("change_thresholds", "Change thresholds", inline=TRUE, icon = icon("gear"), onclick = "$('#thresholds').toggle();"),
         ),
-        conditionalPanel(
-          "input.change_thresholds % 2 == 1", # odd = open, even = closed
+        div(id = "thresholds", style = "display: none;",
           numericInput("run_threshold", "Run threshold (µg per part)", value = 70, min = 0),
           numericInput("run_length", "Run length (days)", value = 3, min = 1, step = 1),
-          numericInput("single_threshold", "Single-point threshold (µg per part)", value = 140, min = 0)
+          numericInput("single_threshold", "Single-point threshold (µg per part)", value = 140, min = 0),
+          actionButton("save_thresholds", "Save thresholds", inline=TRUE, icon = icon("save"), onclick = "$('#thresholds').hide();"),
         ),
         plotlyOutput("plot"),
         fluidRow(

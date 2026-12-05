@@ -46,8 +46,8 @@ h1, h2, h3, h4, h5, h6 {
 /* Sidebar / panels */
 .well,
 .sidebar-panel {
-  background-color: var(--color-secondary);
-  border: none;
+  border: 10px solid var(--color-secondary);
+  background-color: var(--color-bg);
   color: var(--color-text);
 }
 
@@ -55,9 +55,9 @@ h1, h2, h3, h4, h5, h6 {
 .btn,
 .btn-default,
 .btn-primary {
-  background-color: var(--color-button);
-  border-color: var(--color-button);
-  color: var(--color-text);   /* teal reads better than white on yellow */
+  background-color: var(--color-bg);
+  border: 3px solid var(--color-button);
+  color: var(--color-text);
   font-weight: 700;
 }
 .btn:hover,

@@ -2,8 +2,12 @@ library(shiny)
 library(tidyr)
 library(DT)
 library(plotly)
+library(shinya11y)
+
 
 ui <- fluidPage(
+  use_tota11y(),
+  
   tags$head(
     tags$title("Residue Explorer - ThinTin Toy Traders"),
     tags$link(rel = "stylesheet", href = "styles.css")
@@ -155,16 +159,16 @@ server <- function(input, output, session) {
         sep = "<br>"
       ),
       line   = list(color = "#2F7F7B", width = 2),
-      marker = list(color = ifelse(flags(), "red", "darkgreen"), size = 9, line = list(color = "#2F7F7B", width = 1.5))) %>% 
+      marker = list(color = ifelse(flags(), "#FF7F7F", "lightgreen"), size = 9, line = list(color = "#2F7F7B", width = 1.5))) %>% 
       layout(
         xaxis = list(title = "Date"),
         yaxis = list(title = "Residue (µg per part)"),
         font  = list(family = "Nunito, sans-serif", color = "#2F7F7B"),
         shapes = list(
           list(type = "line", x0 = 0, x1 = 1, y0 = input$run_threshold, y1 = input$run_threshold,
-               line = list(color = "yellow", dash = "dash", width = 2), xref = "paper"),
+               line = list(color = "black", dash = "dash", width = 2), xref = "paper"),
           list(type = "line", x0 = 0, x1 = 1, y0 = input$single_threshold, y1 = input$single_threshold,
-               line = list(color = "red", dash = "dash", width = 2), xref = "paper")
+               line = list(color = "black", dash = "longdash", width = 2), xref = "paper")
         ),
         paper_bgcolor = "#FFF8EE",
         plot_bgcolor  = "#FFF8EE",
@@ -199,9 +203,9 @@ server <- function(input, output, session) {
           font  = list(family = "Nunito, sans-serif", color = "#2F7F7B"),
           shapes = list(
             list(type = "line", y0 = 0, y1 = 1, x0 = input$run_threshold, x1 = input$run_threshold,
-                 line = list(color = "yellow", dash = "dash", width = 2), yref = "paper"),
+                 line = list(color = "black", dash = "dash", width = 2), yref = "paper"),
             list(type = "line", y0 = 0, y1 = 1, x0 = input$single_threshold, x1 = input$single_threshold,
-                 line = list(color = "red", dash = "dash", width = 2), yref = "paper")
+                 line = list(color = "black", dash = "longdash", width = 2), yref = "paper")
           ),
           paper_bgcolor = "#FFF8EE",
           plot_bgcolor  = "#FFF8EE",
@@ -221,7 +225,7 @@ server <- function(input, output, session) {
       rownames = labels,
       selection = "single"
     ) %>%
-      formatStyle(0, target = "row",backgroundColor = styleEqual(labels, ifelse(flags(), "red", "darkgreen"))
+      formatStyle(0, target = "row", backgroundColor = styleEqual(labels, ifelse(flags(), "#FF7F7F", "transparent"))
     ) %>%
       formatDate("date", method = "toLocaleDateString", params = "en-GB")
   })

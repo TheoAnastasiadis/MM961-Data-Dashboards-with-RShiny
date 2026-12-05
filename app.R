@@ -18,10 +18,10 @@ ui <- fluidPage(
         tabPanel("file", fileInput("upload", "Upload a data file (5 MB maximum)", accept = ".csv")),
         tabPanel(
           "button", 
-          fluidRow(
-            textOutput("file_name"),
-            actionButton("new_file", "Upload another file")
-          ),
+          div(class = "file-bar",
+            span(class = "file-label", textOutput("file_name")),
+            actionButton("new_file", "Change File")
+          )
         ),
       ),
       fluidRow(
@@ -70,8 +70,9 @@ server <- function(input, output, session) {
   observeEvent(input$new_file, updateTabsetPanel(inputId = "upload_switch", selected = "file"))
   
   output$file_name <- renderText({
-    paste0("You have selected ", input$upload$name)
+    paste0("Showing ", input$upload$name)
   })
+  outputOptions(output, "file_name", suspendWhenHidden = FALSE)
   
   # Step 1; Select subset & thersholds
   

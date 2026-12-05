@@ -84,7 +84,10 @@ server <- function(input, output, session) {
   })
   outputOptions(output, "file_name", suspendWhenHidden = FALSE)
   
-  output$has_data <- reactive(!is.null(input$upload))
+  has_data <- reactiveVal(FALSE)
+  observeEvent(input$upload, has_data(TRUE))
+  observeEvent(input$new_file, has_data(FALSE))
+  output$has_data <- reactive(has_data())
   outputOptions(output, "has_data", suspendWhenHidden = FALSE)
   
   # Step 1; Select subset & thresholds

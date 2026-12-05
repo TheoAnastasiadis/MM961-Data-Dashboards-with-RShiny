@@ -12,6 +12,7 @@ ui <- fluidPage(
   div(class = "app-header", h1("Residue Explorer")),
   
   useBusyIndicators(),
+  busyIndicatorOptions(spinner_color = "#2F7F7B", spinner_type = "ring"),
   
   sidebarLayout(
     sidebarPanel(

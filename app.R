@@ -122,6 +122,7 @@ server <- function(input, output, session) {
   
   filtered <- reactive({
     req(input$choice, input$dates)
+    validate(need(input$dates[2] >= input$dates[1], "End date must be greater or equal to start date."))
     df <- data()
     req(input$choice %in% names(df))
     df$date <- as.Date(df$date)

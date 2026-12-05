@@ -11,6 +11,8 @@ ui <- fluidPage(
   
   div(class = "app-header", h1("Residue Explorer")),
   
+  useBusyIndicators(),
+  
   sidebarLayout(
     sidebarPanel(
       h2("Inputs"),

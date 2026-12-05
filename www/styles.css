@@ -81,7 +81,7 @@ h1, h2, h3, h4, h5, h6 {
 .well h2 { margin: 0px 0px 10px 0px; }
 .shiny-file-input-progress:not([style*="visible"]) { display: none; }
 
-.file-bar {
+.bordered-box {
   width: 100%;
   display: flex; 
   justify-content: center;
@@ -91,11 +91,11 @@ h1, h2, h3, h4, h5, h6 {
   border: 2px solid var(--color-primary);
   border-radius: 8px;
   margin-bottom: 20px;
+  margin-top: 10px;
 }
-.file-bar .file-label {
+.bordered-box > *,
+.bordered-box .form-group,
+.bordered-box .btn {
   color: var(--color-primary);
-  margin: 0;
-}
-.file-bar .btn {
   margin: 0;
 }

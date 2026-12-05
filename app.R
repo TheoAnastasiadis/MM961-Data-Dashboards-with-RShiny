@@ -18,7 +18,7 @@ ui <- fluidPage(
         fileInput("upload", "Upload a data file (5 MB maximum)", accept = ".csv"),
       ),
       conditionalPanel("output.has_data",
-        div(class = "file-bar",
+        div(class = "bordered-box",
           span(class = "file-label", textOutput("file_name")),
           actionButton("new_file", "Change File")
         )
@@ -35,6 +35,7 @@ ui <- fluidPage(
       h2("Results"),
       conditionalPanel("output.has_data",
         div(
+          class='bordered-box',
           textOutput("summary", inline = TRUE),
           " ",
           actionButton("change_thresholds", "Change thresholds", inline=TRUE),
@@ -47,8 +48,12 @@ ui <- fluidPage(
         ),
         plotlyOutput("plot"),
         fluidRow(
-          column(6, textOutput("nonzero_residues")),
-          column(6, textOutput("p_value"))
+          column(6, 
+             div(class = "bordered-box", textOutput("nonzero_residues")),
+          ),
+          column(6, 
+            div(class = "bordered-box",textOutput("p_value"))
+          ),
         ),
         plotlyOutput("density"),
       ),

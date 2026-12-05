@@ -17,12 +17,16 @@ ui <- fluidPage(
     sidebarPanel(
       h2("Inputs"),
       conditionalPanel("!output.has_data",
-        fileInput("upload", "Upload a data file (5 MB maximum)", accept = ".csv"),
+        div(id = "upload_box",
+          fileInput("upload", "Upload a data file (5 MB maximum)", accept = ".csv"),
+        )
       ),
       conditionalPanel("output.has_data",
         div(class = "bordered-box",
           span(class = "file-label", textOutput("file_name")),
-          actionButton("new_file", "Change File", icon = icon("file-arrow-up"))
+          actionButton("new_file", 
+            "Change File", icon = icon("file-arrow-up"), 
+            onclick = "$('#upload_box input').val('');")
         )
       ),
       conditionalPanel("output.has_data",

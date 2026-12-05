@@ -20,7 +20,7 @@ ui <- fluidPage(
       conditionalPanel("output.has_data",
         div(class = "bordered-box",
           span(class = "file-label", textOutput("file_name")),
-          actionButton("new_file", "Change File")
+          actionButton("new_file", "Change File", icon = icon("file-arrow-up"))
         )
       ),
       conditionalPanel("output.has_data",
@@ -38,7 +38,7 @@ ui <- fluidPage(
           class='bordered-box',
           textOutput("summary", inline = TRUE),
           " ",
-          actionButton("change_thresholds", "Change thresholds", inline=TRUE),
+          actionButton("change_thresholds", "Change thresholds", inline=TRUE, icon = icon("gear")),
         ),
         conditionalPanel(
           "input.change_thresholds % 2 == 1", # odd = open, even = closed

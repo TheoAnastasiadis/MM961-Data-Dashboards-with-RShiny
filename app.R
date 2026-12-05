@@ -14,41 +14,47 @@ ui <- fluidPage(
   sidebarLayout(
     sidebarPanel(
       h2("Inputs"),
-      tabsetPanel(id = "upload_switch", type = "hidden",
-        tabPanel("file", fileInput("upload", "Upload a data file (5 MB maximum)", accept = ".csv")),
-        tabPanel(
-          "button", 
-          div(class = "file-bar",
-            span(class = "file-label", textOutput("file_name")),
-            actionButton("new_file", "Change File")
-          )
+      conditionalPanel("!output.has_data",
+        fileInput("upload", "Upload a data file (5 MB maximum)", accept = ".csv"),
+      ),
+      conditionalPanel("output.has_data",
+        div(class = "file-bar",
+          span(class = "file-label", textOutput("file_name")),
+          actionButton("new_file", "Change File")
+        )
+      ),
+      conditionalPanel("output.has_data",
+        fluidRow(
+          column(6, selectInput("choice", "Select Product", choices = NULL, width = "100%")),
+          column(6, dateRangeInput("dates", "Date range", format = "dd/mm/yyyy", width = "100%")),
         ),
+        DTOutput("preview")
       ),
-      fluidRow(
-        column(6, selectInput("choice", "Select Product", choices = NULL, width = "100%")),
-        column(6, dateRangeInput("dates", "Date range", format = "dd/mm/yyyy", width = "100%")),
-      ),
-      DTOutput("preview")
     ),
     mainPanel(
       h2("Results"),
-      div(
-        textOutput("summary", inline = TRUE),
-        " ",
-        actionButton("change_thresholds", "Change thresholds", inline=TRUE),
+      conditionalPanel("output.has_data",
+        div(
+          textOutput("summary", inline = TRUE),
+          " ",
+          actionButton("change_thresholds", "Change thresholds", inline=TRUE),
+        ),
+        conditionalPanel(
+          "input.change_thresholds % 2 == 1", # odd = open, even = closed
+          numericInput("run_threshold", "Run threshold (µg per part)", value = 70, min = 0),
+          numericInput("run_length", "Run length (days)", value = 3, min = 1, step = 1),
+          numericInput("single_threshold", "Single-point threshold (µg per part)", value = 140, min = 0)
+        ),
+        plotlyOutput("plot"),
+        fluidRow(
+          column(6, textOutput("nonzero_residues")),
+          column(6, textOutput("p_value"))
+        ),
+        plotlyOutput("density"),
       ),
-      conditionalPanel(
-        "input.change_thresholds % 2 == 1", # odd = open, even = closed
-        numericInput("run_threshold", "Run threshold (µg per part)", value = 70, min = 0),
-        numericInput("run_length", "Run length (days)", value = 3, min = 1, step = 1),
-        numericInput("single_threshold", "Single-point threshold (µg per part)", value = 140, min = 0)
-      ),
-      plotlyOutput("plot"),
-      fluidRow(
-        column(6, textOutput("nonzero_residues")),
-        column(6, textOutput("p_value"))
-      ),
-      plotlyOutput("density"),
+      conditionalPanel("!output.has_data",
+        p("Select a file to get started.")
+      )
     )
   )
 )
@@ -66,15 +72,15 @@ server <- function(input, output, session) {
     df
   })
   
-  observeEvent(input$upload, updateTabsetPanel(inputId = "upload_switch", selected = "button"))
-  observeEvent(input$new_file, updateTabsetPanel(inputId = "upload_switch", selected = "file"))
-  
   output$file_name <- renderText({
     paste0("Showing ", input$upload$name)
   })
   outputOptions(output, "file_name", suspendWhenHidden = FALSE)
   
-  # Step 1; Select subset & thersholds
+  output$has_data <- reactive(!is.null(input$upload))
+  outputOptions(output, "has_data", suspendWhenHidden = FALSE)
+  
+  # Step 1; Select subset & thresholds
   
   observeEvent(data(), {
     df <- data()

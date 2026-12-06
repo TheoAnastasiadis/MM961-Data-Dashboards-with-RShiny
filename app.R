@@ -2,12 +2,8 @@ library(shiny)
 library(tidyr)
 library(DT)
 library(plotly)
-library(shinya11y)
-
 
 ui <- fluidPage(
-  use_tota11y(),
-  
   lang = "en",
   
   tags$head(
@@ -18,7 +14,7 @@ ui <- fluidPage(
   div(class = "app-header", h1("Residue Explorer")),
   
   useBusyIndicators(),
-  busyIndicatorOptions(spinner_color = "#2F7F7B", spinner_type = "ring"),
+  busyIndicatorOptions(spinner_color = colors.nursery_teal, spinner_type = "ring"),
   
   sidebarLayout(
     sidebarPanel(
@@ -38,8 +34,8 @@ ui <- fluidPage(
       ),
       conditionalPanel("output.has_data",
         fluidRow(
-          column(6, selectInput("choice", "Select Product", choices = NULL, width = "100%")),
-          column(6, dateRangeInput("dates", "Date range", format = "dd/mm/yyyy", width = "100%")),
+          column(4, selectInput("choice", "Select Product", choices = NULL, width = "100%")),
+          column(8, dateRangeInput("dates", "Date range", format = "dd/mm/yyyy", width = "100%")),
         ),
         DTOutput("preview")
       ),
@@ -49,24 +45,24 @@ ui <- fluidPage(
       conditionalPanel("output.has_data",
         div(
           class='bordered-box',
-          textOutput("summary", inline = TRUE),
+          htmlOutput("summary", inline = TRUE),
           " ",
           actionButton("view_thresholds", "View thresholds", inline=TRUE, icon = icon("edit"), onclick = "$('#thresholds').toggle();"),
         ),
         div(id = "thresholds", style = "display: none;",
           p('Editing thersholds updates the results.'),
-          numericInput("run_threshold", "Run threshold (µg per part)", value = 70, min = 0),
+          numericInput("run_threshold", "Run threshold (µg)", value = 70, min = 0),
           numericInput("run_length", "Run length (days)", value = 3, min = 1, step = 1),
-          numericInput("single_threshold", "Single-point threshold (µg per part)", value = 140, min = 0),
+          numericInput("single_threshold", "Single-point threshold (µg)", value = 140, min = 0),
           actionButton("hide_thresholds", "Hide thresholds", inline=TRUE, icon = icon("eye-slash"), onclick = "$('#thresholds').hide();"),
         ),
         plotlyOutput("plot"),
         fluidRow(
           column(6, 
-             div(class = "bordered-box", textOutput("nonzero_residues")),
+             div(class = "bordered-box", htmlOutput("nonzero_residues")),
           ),
           column(6, 
-            div(class = "bordered-box",textOutput("p_value"))
+            div(class = "bordered-box", htmlOutput("p_value"))
           ),
         ),
         plotlyOutput("density"),
@@ -115,7 +111,7 @@ server <- function(input, output, session) {
   })
   
   output$summary <- renderText({
-    paste0("Red points are either over ", input$single_threshold, " µg per part or more than ", input$run_threshold, " µg per part for more than ", input$run_length, " days.")
+    paste0("Red points are either over <span class='attention'>", input$single_threshold, " µg</span> or more than <span class='attention'>", input$run_threshold, " µg for more than ", input$run_length, " days</span>.")
   })
   
   # Step 2; Filter
@@ -149,7 +145,6 @@ server <- function(input, output, session) {
   
   output$plot <- renderPlotly({
     df <- filtered()
-
     plot_ly(df,  x = ~date, y = ~.data[[input$choice]],
       type = "scatter", mode = "lines+markers", source = "residue",
       text = paste0("#", rownames(df)),  # use `#` to differentiate id with other numbers
@@ -161,34 +156,34 @@ server <- function(input, output, session) {
         "<extra></extra>",
         sep = "<br>"
       ),
-      line   = list(color = "#2F7F7B", width = 2),
-      marker = list(color = ifelse(flags(), "#FF7F7F", "lightgreen"), size = 9, line = list(color = "#2F7F7B", width = 1.5))) %>% 
+      line   = list(color = colors.nursery_teal, width = 2),
+      marker = list(color = ifelse(flags(), colors.flagged, colors.ok), size = 9, line = list(color = colors.nursery_teal, width = 1.5))) %>% 
       layout(
         xaxis = list(title = "Date"),
-        yaxis = list(title = "Residue (µg per part)"),
-        font  = list(family = "Nunito, sans-serif", color = "#2F7F7B"),
+        yaxis = list(title = "Residue (µg)"),
+        font  = list(family = "Nunito, sans-serif", color = colors.nursery_teal),
         shapes = list(
           list(type = "line", x0 = 0, x1 = 1, y0 = input$run_threshold, y1 = input$run_threshold,
-               line = list(color = "black", dash = "dash", width = 2), xref = "paper"),
+               line = list(color = colors.black, dash = dashes.run, width = 2), xref = "paper"),
           list(type = "line", x0 = 0, x1 = 1, y0 = input$single_threshold, y1 = input$single_threshold,
-               line = list(color = "black", dash = "longdash", width = 2), xref = "paper")
+               line = list(color = colors.black, dash = dashes.single, width = 2), xref = "paper")
         ),
-        paper_bgcolor = "#FFF8EE",
-        plot_bgcolor  = "#FFF8EE",
-        hoverlabel = list(bgcolor = "#2F7F7B", font = list(color = "#FFFFFF"))
+        paper_bgcolor = colors.cream,
+        plot_bgcolor  = colors.cream,
+        hoverlabel = list(bgcolor = colors.nursery_teal, font = list(color = colors.white))
       )
   })
   
   output$nonzero_residues  <- renderText({
     n <- sum(filtered()[[input$choice]] > 0)
-    paste0("Number of results with 0 residue: ", n)
+    paste0("Results with 0 residue: <span class='attention'>", n, "</span>")
   })
   
   output$p_value <- renderText({
     x <- filtered()[[input$choice]]
     x <- x[x > 0]
     p <- with_message(ad_pvalue(x), "P-value Error: ")
-    paste0("Anderson–Darling test on the results with positive residue: ", format.pval(p, digits = 3, eps = 0.001))
+    paste0("Anderson–Darling p-value: <span class='attention'>", format.pval(p, digits = 3, eps = 0.001), "</span>")
   })
   
   output$density <- renderPlotly({
@@ -198,21 +193,21 @@ server <- function(input, output, session) {
     d <- with_message(density(x, from = 0), "Density Plot Error: ")
     
     plot_ly(x = d$x, y = d$y, type = "scatter", mode = "lines",
-      line = list(color = "#2F7F7B", width = 2),
+      line = list(color = colors.nursery_teal, width = 2),
       hovertemplate = "Residue: %{x:.1f}<br>Density: %{y:.4f}<extra></extra>") %>%
         layout(
-          xaxis = list(title = "Residue (µg per part)"),
+          xaxis = list(title = "Residue (µg)"),
           yaxis = list(title = "Density"),
-          font  = list(family = "Nunito, sans-serif", color = "#2F7F7B"),
+          font  = list(family = "Nunito, sans-serif", color = colors.nursery_teal),
           shapes = list(
             list(type = "line", y0 = 0, y1 = 1, x0 = input$run_threshold, x1 = input$run_threshold,
-                 line = list(color = "black", dash = "dash", width = 2), yref = "paper"),
+                 line = list(color = colors.black, dash = dashes.run, width = 2), yref = "paper"),
             list(type = "line", y0 = 0, y1 = 1, x0 = input$single_threshold, x1 = input$single_threshold,
-                 line = list(color = "black", dash = "longdash", width = 2), yref = "paper")
+                 line = list(color = colors.black, dash = dashes.single, width = 2), yref = "paper")
           ),
-          paper_bgcolor = "#FFF8EE",
-          plot_bgcolor  = "#FFF8EE",
-          hoverlabel = list(bgcolor = "#2F7F7B", font = list(color = "#FFFFFF"))
+          paper_bgcolor = colors.cream,
+          plot_bgcolor  = colors.cream,
+          hoverlabel = list(bgcolor = colors.nursery_teal, font = list(color = colors.white))
         )
   })
   
@@ -220,15 +215,27 @@ server <- function(input, output, session) {
   
   output$preview <- renderDT({
     df <- filtered()
+    df$flag <- flags()
     labels <- paste0("#", rownames(df))
+    
     datatable(
       df,
-      options = list(pageLength = 10, dom = "tip"),
-      colnames = c("Date", "Residue (µg per part)"),
+      options = list(
+        pageLength = 10,
+        dom = "tip",
+        columnDefs = list(
+          # column 0 = row names, 1 = date, 2 = residue, 3 = flag
+          list(targets = 3, visible = FALSE, searchable = FALSE),
+          list(targets = 2, render = JS(
+            "function(data, type, row) {",
+            "  return type === 'display' && row[3] ? data + ' (above threshold)' : data;",
+            "}"
+          ))
+        )
+      ),
+      colnames = c("Date", "Residue (µg)", "Flag"),
       rownames = labels,
       selection = "single"
-    ) %>%
-      formatStyle(0, target = "row", backgroundColor = styleEqual(labels, ifelse(flags(), "#FF7F7F", "transparent"))
     ) %>%
       formatDate("date", method = "toLocaleDateString", params = "en-GB")
   })

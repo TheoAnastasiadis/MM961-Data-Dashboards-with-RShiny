@@ -25,6 +25,7 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-main);
+  padding: 0px 0px 20px 0px;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -73,6 +74,48 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--color-text);
 }
 
+/* Common helper classes */
+
+span.attention {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.bordered-box {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;               /* lets items move to a new line when space runs out */
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border: 2px solid var(--color-primary);
+  border-radius: 8px;
+  margin-bottom: 20px;
+  margin-top: 10px;
+}
+
+.bordered-box > *,
+.bordered-box .form-group,
+.bordered-box .btn {
+  color: var(--color-primary);
+  margin: 0;
+}
+
+.bordered-box > *:not(.btn) {
+  flex: 0 1 auto;
+  min-width: 0;                  /* allows the text to shrink */
+  overflow-wrap: anywhere;       /* breaks long file names */
+  text-align: center;
+}
+
+.bordered-box .btn {
+  flex: 0 0 auto;                /* the button never gets squeezed */
+  white-space: nowrap;
+}
+
+/* Bootstrap and DT styling overrides */
+
 .progress-bar {
   background-color: var(--color-primary);
   color: var(--color-text-inverse);
@@ -86,33 +129,9 @@ h1, h2, h3, h4, h5, h6 {
   min-height: 37px;
 }
 
-.bordered-box {
-  width: 100%;
-  display: flex; 
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 12px;
-  border: 2px solid var(--color-primary);
-  border-radius: 8px;
-  margin-bottom: 20px;
-  margin-top: 10px;
-}
-.bordered-box > *,
-.bordered-box .form-group,
-.bordered-box .btn {
-  color: var(--color-primary);
-  margin: 0;
-}
-
 span.input-group-addon {
   background-color: transparent;
   border-color: var(--color-primary);
-}
-
-span.attention {
-  font-weight: bold;
-  text-decoration: underline;
 }
 
 #preview table.dataTable tbody tr.selected > * {
@@ -123,4 +142,14 @@ span.attention {
 
 div.datatables {
   color: var(--color-text) !important;
+}
+
+@media (max-width: 1199px) {
+  .container-fluid > .row > .col-sm-4,
+  .container-fluid > .row > .col-sm-8 {
+    width: 100%;
+    max-width: 100%;
+    flex: 0 0 100%;
+    float: none;
+  }
 }

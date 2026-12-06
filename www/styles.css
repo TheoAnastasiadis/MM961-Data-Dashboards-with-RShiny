@@ -82,7 +82,7 @@ h1, h2, h3, h4, h5, h6 {
 .shiny-file-input-progress:not([style*="visible"]) { display: none; }
 
 #upload_box input {
-  border: 2px solid var(--color-primary);
+  border: 3px solid var(--color-button);
   min-height: 37px;
 }
 
@@ -103,4 +103,20 @@ h1, h2, h3, h4, h5, h6 {
 .bordered-box .btn {
   color: var(--color-primary);
   margin: 0;
+}
+
+span.input-group-addon {
+  background-color: transparent;
+  border-color: var(--color-primary);
+}
+
+span.attention {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+#preview table.dataTable tbody tr.selected > * {
+  box-shadow: inset 0 0 0 9999px #5b78a3 !important;
+  font-weight: bold; !important
+  color: #FFFFFF;
 }

@@ -120,3 +120,7 @@ span.attention {
   font-weight: bold; !important
   color: #FFFFFF;
 }
+
+div.datatables {
+  color: var(--color-text) !important;
+}

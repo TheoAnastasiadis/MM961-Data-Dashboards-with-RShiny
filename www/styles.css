@@ -81,6 +81,11 @@ h1, h2, h3, h4, h5, h6 {
 .well h2 { margin: 0px 0px 10px 0px; }
 .shiny-file-input-progress:not([style*="visible"]) { display: none; }
 
+#upload_box input {
+  border: 2px solid var(--color-primary);
+  min-height: 37px;
+}
+
 .bordered-box {
   width: 100%;
   display: flex; 

@@ -3,6 +3,53 @@ library(tidyr)
 library(DT)
 library(plotly)
 
+sidePanel <- sidebarPanel(
+  h2("Inputs"),
+  conditionalPanel("!output.has_data",
+    div(id = "upload_box", fileInput("upload", "Upload a data file (5 MB maximum)", accept = ".csv"))
+  ),
+  conditionalPanel("output.has_data",
+    div(class = "bordered-box",
+      span(class = "file-label", textOutput("file_name")),
+      actionButton("new_file", 
+        "Change File", icon = icon("file-arrow-up"), 
+        onclick = "$('#upload_box input').val(''); $('#upload_box .progress').css('visibility', 'hidden');")
+    )
+  ),
+  conditionalPanel("output.has_data",
+    fluidRow(
+      column(4, selectInput("choice", "Select Product", choices = NULL, width = "100%")),
+      column(8, dateRangeInput("dates", "Date range", format = "dd/mm/yyyy", width = "100%")),
+    ),
+    DTOutput("preview")
+  ),
+)
+
+mainContent <- mainPanel(
+  h2("Results"),
+  conditionalPanel("output.has_data",
+    div(class='bordered-box',
+      htmlOutput("summary", inline = TRUE),
+      " ",
+      actionButton("view_thresholds", "View thresholds", inline=TRUE, icon = icon("edit"), onclick = "$('#thresholds').toggle();"),
+    ),
+    div(id = "thresholds", style = "display: none;",
+      p('Editing thersholds updates the results.'),
+      numericInput("run_threshold", "Run threshold (µg)", value = 70, min = 0),
+      numericInput("run_length", "Run length (days)", value = 3, min = 1, step = 1),
+      numericInput("single_threshold", "Single-point threshold (µg)", value = 140, min = 0),
+      actionButton("hide_thresholds", "Hide thresholds", inline=TRUE, icon = icon("eye-slash"), onclick = "$('#thresholds').hide();"),
+    ),
+    plotlyOutput("plot"),
+      fluidRow(
+        column(6,  div(class = "bordered-box", htmlOutput("nonzero_residues"))),
+        column(6, div(class = "bordered-box", htmlOutput("p_value")))
+        ),
+      plotlyOutput("density"),
+  ),
+  conditionalPanel("!output.has_data",p("Select a file to get started."))
+)
+
 ui <- fluidPage(
   lang = "en",
   
@@ -17,60 +64,8 @@ ui <- fluidPage(
   busyIndicatorOptions(spinner_color = colors.nursery_teal, spinner_type = "ring"),
   
   sidebarLayout(
-    sidebarPanel(
-      h2("Inputs"),
-      conditionalPanel("!output.has_data",
-        div(id = "upload_box",
-          fileInput("upload", "Upload a data file (5 MB maximum)", accept = ".csv"),
-        )
-      ),
-      conditionalPanel("output.has_data",
-        div(class = "bordered-box",
-          span(class = "file-label", textOutput("file_name")),
-          actionButton("new_file", 
-            "Change File", icon = icon("file-arrow-up"), 
-            onclick = "$('#upload_box input').val(''); $('#upload_box .progress').css('visibility', 'hidden');")
-        )
-      ),
-      conditionalPanel("output.has_data",
-        fluidRow(
-          column(4, selectInput("choice", "Select Product", choices = NULL, width = "100%")),
-          column(8, dateRangeInput("dates", "Date range", format = "dd/mm/yyyy", width = "100%")),
-        ),
-        DTOutput("preview")
-      ),
-    ),
-    mainPanel(
-      h2("Results"),
-      conditionalPanel("output.has_data",
-        div(
-          class='bordered-box',
-          htmlOutput("summary", inline = TRUE),
-          " ",
-          actionButton("view_thresholds", "View thresholds", inline=TRUE, icon = icon("edit"), onclick = "$('#thresholds').toggle();"),
-        ),
-        div(id = "thresholds", style = "display: none;",
-          p('Editing thersholds updates the results.'),
-          numericInput("run_threshold", "Run threshold (µg)", value = 70, min = 0),
-          numericInput("run_length", "Run length (days)", value = 3, min = 1, step = 1),
-          numericInput("single_threshold", "Single-point threshold (µg)", value = 140, min = 0),
-          actionButton("hide_thresholds", "Hide thresholds", inline=TRUE, icon = icon("eye-slash"), onclick = "$('#thresholds').hide();"),
-        ),
-        plotlyOutput("plot"),
-        fluidRow(
-          column(6, 
-             div(class = "bordered-box", htmlOutput("nonzero_residues")),
-          ),
-          column(6, 
-            div(class = "bordered-box", htmlOutput("p_value"))
-          ),
-        ),
-        plotlyOutput("density"),
-      ),
-      conditionalPanel("!output.has_data",
-        p("Select a file to get started.")
-      )
-    )
+    sidePanel, 
+    mainContent
   )
 )
 
